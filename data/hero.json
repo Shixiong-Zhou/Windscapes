@@ -1,0 +1,18 @@
+{
+ "name": "sanfrancisco_553_4182_a270_urb_s1403",
+ "frames": 300,
+ "dt_s": 1.0,
+ "grid_m": 4.0,
+ "plane_z_m": 10.0,
+ "slice_y_m": 500.0,
+ "origin_m": [
+  642.0,
+  642.0,
+  2.0
+ ],
+ "h_max_m": 163.39999389648438,
+ "n_buildings": 1178,
+ "speed_scale": 20,
+ "vmax": 12.0,
+ "video_fps": 15
+}

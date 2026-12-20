@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Windscapes — A Global Dataset and Benchmark for 3D Urban Airflow</title>
+<meta name="description" content="Windscapes: 1,344 time-resolved three-dimensional large-eddy simulations of turbulent wind across 240 neighborhoods in 60 cities, with three evaluation tasks and eight neural baselines.">
+<meta name="theme-color" content="#1d4e89">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shixiong-zhou.github.io/Windscapes/">
+<meta property="og:title" content="Windscapes — A Global Dataset and Benchmark for 3D Urban Airflow">
+<meta property="og:description" content="1,344 time-resolved 3D large-eddy simulations across 240 neighborhoods in 60 cities, paired with three evaluation tasks and eight neural baselines.">
+<meta property="og:image" content="https://shixiong-zhou.github.io/Windscapes/img/munich_les_120s.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Crect x='3' y='11' width='5' height='12' rx='1' fill='%231d4e89'/%3E%3Crect x='10' y='5' width='5' height='18' rx='1' fill='%23111827'/%3E%3Crect x='17' y='14' width='5' height='9' rx='1' fill='%231d4e89'/%3E%3Cpath d='M1 8c4-3 8 1 12-2s8-2 12 0' fill='none' stroke='%23c2410c' stroke-width='2.1' stroke-linecap='round'/%3E%3C/svg%3E">
+<script>
+try {
+  var t = localStorage.getItem("ws-theme");
+  if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+} catch (e) {}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<nav aria-label="Primary">
+ <div class="in nav-main">
+  <a class="logo" href="#hero">
+   <svg viewBox="0 0 26 26" aria-hidden="true">
+    <rect x="3" y="11" width="5" height="12" rx="1" fill="var(--accent)"/>
+    <rect x="10" y="5" width="5" height="18" rx="1" fill="var(--logo-mid)"/>
+    <rect x="17" y="14" width="5" height="9" rx="1" fill="var(--accent)"/>
+    <path d="M1 8c4-3 8 1 12-2s8-2 12 0" fill="none" stroke="var(--warm)" stroke-width="2" stroke-linecap="round"/>
+   </svg>
+   <span>Windscapes</span>
+  </a>
+  <div class="links" id="navLinks">
+   <a href="#explore">Cities</a>
+   <a href="#method">Simulations</a>
+   <a href="#data">Data</a>
+   <a href="#tasks">Tasks</a>
+   <a href="#results">Results</a>
+   <a href="#cite">Citation</a>
+  </div>
+  <div class="nav-actions">
+   <button class="icon-btn" id="themeToggle" type="button" aria-label="Switch color theme" title="Switch color theme">
+    <svg class="ic-sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="3.4"/><path d="M10 2.5v1.8M10 15.7v1.8M2.5 10h1.8M15.7 10h1.8M4.7 4.7l1.3 1.3M14 14l1.3 1.3M15.3 4.7L14 6M6 14l-1.3 1.3"/></svg>
+    <svg class="ic-moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 11.8A6.8 6.8 0 0 1 8.2 3.5a7 7 0 1 0 8.3 8.3Z"/></svg>
+   </button>
+   <a class="btn primary nav-cta" href="#data">Access data</a>
+  </div>
+ </div>
+ <div class="mob-links" id="mobLinks" aria-label="Sections">
+  <a href="#explore">Cities</a>
+  <a href="#method">Simulations</a>
+  <a href="#data">Data</a>
+  <a href="#tasks">Tasks</a>
+  <a href="#results">Results</a>
+  <a href="#cite">Citation</a>
+ </div>
+</nav>
+
+<header id="hero">
+ <canvas id="scene" aria-label="3D view of a 1 km neighborhood in San Francisco showing simulated wind speed 10 m above ground and a vertical cross-section."></canvas>
+ <video class="fallback" id="vidH" src="data/hero_h.mp4" muted loop playsinline preload="auto"></video>
+ <video id="vidV" src="data/hero_v.mp4" muted loop playsinline preload="auto" hidden></video>
+ <div class="hero-scrim" aria-hidden="true"></div>
+
+ <div class="hero-text">
+  <h1>Windscapes</h1>
+  <p class="sub">A global dataset and benchmark for time-resolved 3D urban airflow</p>
+  <p class="hero-authors"><a href="#team">Shixiong Zhou, Yuxuan Yang, Huanxia Wei, Yue Cao, Haomin Wen*, Yuxuan Liang*</a></p>
+  <div class="row">
+   <a class="btn primary" href="https://www.modelscope.cn/datasets/ZXX0926/Windscapes" target="_blank" rel="noopener noreferrer">
+    <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="8" cy="4" rx="5.5" ry="2.2"/><path d="M2.5 4v4c0 1.2 2.5 2.2 5.5 2.2s5.5-1 5.5-2.2V4"/><path d="M2.5 8v4c0 1.2 2.5 2.2 5.5 2.2s5.5-1 5.5-2.2V8"/></svg>
+    <span>Dataset</span>
+   </a>
+   <a class="btn" href="https://github.com/ATMSaxon/Windscapes" target="_blank" rel="noopener noreferrer">
+    <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 .2a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38l-.01-1.49c-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.42 7.42 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48l-.01 2.2c0 .21.15.46.55.38A8.01 8.01 0 0 0 8 .2Z"/></svg>
+    <span>Code</span>
+   </a>
+   <a class="btn" href="#explore">Explore 60 cities</a>
+   <a class="btn quiet" href="#cite">Cite</a>
+  </div>
+ </div>
+
+ <div class="hero-foot">
+  <div class="caption" id="heroCaption">
+   <strong>San Francisco</strong> · 1 km neighborhood, west wind (10 m plane &amp; vertical slice)
+  </div>
+  <div class="hud" role="group" aria-label="3D wind simulation controls">
+   <div class="ctl">
+    <button class="tog" id="lyrH" type="button" aria-pressed="true"><i class="sw sw-h"></i>10 m plane</button>
+    <button class="tog" id="lyrV" type="button" aria-pressed="true"><i class="sw sw-v"></i>Vertical slice</button>
+    <button class="tog" id="lyrB" type="button" aria-pressed="true"><i class="sw sw-b"></i>Buildings</button>
+   </div>
+   <div class="ctl hud-playbar">
+    <button class="play-btn" id="play" type="button" aria-label="Pause animation" title="Pause / Play">
+     <svg class="ic-pause" viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true"><rect x="3" y="2.5" width="3.5" height="11" rx=".8"/><rect x="9.5" y="2.5" width="3.5" height="11" rx=".8"/></svg>
+     <svg class="ic-play" viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M4 2.6a.6.6 0 0 1 .9-.52l8.6 5.4a.6.6 0 0 1 0 1.04l-8.6 5.4A.6.6 0 0 1 4 13.4V2.6Z"/></svg>
+     <span class="play-lbl">Pause</span>
+    </button>
+    <input class="scrubber" id="scrubber" type="range" min="0" max="299" step="1" value="0" aria-label="Elapsed time in seconds">
+    <span class="clock" id="clock">t = 0 s</span>
+    <span class="legend"><span>0</span><img src="data/cbar.png" alt="Wind speed scale from 0 to 12 m/s"><span>12 m/s</span></span>
+   </div>
+  </div>
+ </div>
+</header>
+
+<section class="figs-band" aria-label="Dataset summary">
+ <div class="in figs">
+  <div><b>60</b><span>cities in 9 regions</span></div>
+  <div><b>240</b><span>1 km urban neighborhoods</span></div>
+  <div><b>1,344</b><span>3D turbulent simulations</span></div>
+  <div><b>601</b><span>1-second frames per run</span></div>
+  <div><b>2 m</b><span>detail near buildings</span></div>
+  <div><b>17 TB</b><span>multi-resolution archive</span></div>
+ </div>
+</section>
+
+<section class="band" id="explore"><div class="in">
+ <div class="sec-head">
+  <h2>240 neighborhoods across 60 cities</h2>
+  <p class="lead">Each city contributes four 1 km districts selected to span its full urban form—from low-rise residential blocks to dense high-rise centers. Choose a city on the map or a point in the chart below to examine its building geometry and mean wind.</p>
+ </div>
+ <div class="explore">
+  <div class="box map-card">
+   <div class="maphead">
+    <div class="split-pills" id="splitFilter" role="group" aria-label="Highlight split on map">
+     <button class="sp" data-s="all" type="button" aria-pressed="true">All <b>60</b></button>
+     <button class="sp" data-s="train" type="button" aria-pressed="false"><i style="background:var(--train)"></i>Training <b>43</b></button>
+     <button class="sp" data-s="val" type="button" aria-pressed="false"><i style="background:var(--val)"></i>Validation <b>5</b></button>
+     <button class="sp" data-s="test" type="button" aria-pressed="false"><i style="background:var(--test)"></i>Test <b>12</b></button>
+    </div>
+    <div class="sel-wrap">
+     <select id="citysel" aria-label="Select a city"></select>
+    </div>
+   </div>
+   <div class="viz-wrap">
+    <svg id="map" role="img" aria-label="World map of the 60 cities in Windscapes, colored by dataset split"></svg>
+    <div class="tip" id="mapTip" hidden></div>
+   </div>
+   <div class="morph-block">
+    <div class="morph-head">
+     <h3>Urban form of all 240 neighborhoods</h3>
+     <span class="note">Building footprint density vs. mean height · click any point</span>
+    </div>
+    <div class="viz-wrap">
+     <svg id="morph" role="img" aria-label="Scatter plot of building density against mean height for all 240 neighborhoods"></svg>
+     <div class="tip" id="morphTip" hidden></div>
+    </div>
+   </div>
+  </div>
+  <div class="box panel" id="panel"></div>
+ </div>
+</div></section>
+
+<section class="band zone" id="method"><div class="in">
+ <div class="sec-head">
+  <h2>Physical simulation and verification</h2>
+  <p class="lead">Urban wind is shaped both by local building canyons and by turbulent eddies entering continuously across the open boundaries of a neighborhood. Each simulation therefore resolves real building geometry under open turbulent inflow and retains instantaneous second-by-second wind fields rather than time averages.</p>
+ </div>
+ <div class="steps">
+  <article><div class="step-num">I</div><h3>Sampling urban form</h3><p>Within a 20 km radius of each city center, we extract building footprints and heights from GlobalBuildingAtlas, retain genuinely built-up flat terrain, and pick four diverse 1 km districts per city covering six measures of urban density, height, and street alignment.</p></article>
+  <article><div class="step-num">II</div><h3>Surrounding fetch</h3><p>Each 1 km study area is embedded inside a 640 m ring of real neighboring buildings (2.28 km across) so incoming turbulence adjusts naturally to the surrounding city before entering the core. Layouts are aligned cleanly to each wind direction.</p></article>
+  <article><div class="step-num">III</div><h3>Large-eddy simulation</h3><p>A three-dimensional lattice Boltzmann LES solver resolves flow at 2 m around buildings and 4 m aloft under realistic logarithmic wind shear and synthetic atmospheric turbulence, recording 600 s of snapshots at 1 s intervals after 900 s of spin-up.</p></article>
+  <article><div class="step-num">IV</div><h3>Validation &amp; checks</h3><p>Simulations closely match wind-tunnel measurements of buildings and real urban districts, show no drift in 1,800 s extensions, match finer time-step and grid references within natural sampling noise, and pass physical consistency checks on every case.</p></article>
+ </div>
+ <div class="verify">
+  <div><b>R = 0.958–0.974</b><span>streamwise velocity correlation on AIJ wind-tunnel building benchmarks</span></div>
+  <div><b>FAC2 = 0.904</b><span>factor-of-two agreement on real AIJ urban district wind tunnels</span></div>
+  <div><b>3–5%</b><span>single-run sampling floor estimated from paired turbulence seeds</span></div>
+  <div><b>&lt; 0.18%</b><span>mass-density consistency across grid nesting and time-step tests</span></div>
+ </div>
+ <div class="subhead-row">
+  <h3>Comparison with existing fluid and urban airflow datasets</h3>
+  <span class="note"><span class="y">●</span> supported · <span class="pa">○</span> partial · <span class="n">✕</span> absent</span>
+ </div>
+ <div class="scroll box table-card">
+  <table class="cmp-table">
+   <thead><tr><th>Dataset</th><th>Dim.</th><th>Geometry</th><th>Cases</th><th>Frames</th><th>Complex 3D</th><th>Open BC</th><th>OOD split</th><th>Stat. eval.</th><th>Multi-task</th></tr></thead>
+   <tbody id="cmp"></tbody>
+  </table>
+ </div>
+ <p class="note" style="margin-top:10px">A single frame indicates steady or time-averaged fields. OOD split denotes held-out evaluation across both unseen geometry and forcing; Stat. eval. denotes long-horizon turbulence statistics beyond pointwise error.</p>
+</div></section>
+
+<section class="band" id="data"><div class="in">
+ <div class="sec-head">
+  <h2>Selective data download</h2>
+  <p class="lead">The archive is organized into five resolution levels so researchers can run the full benchmark at 8 m resolution (1.9 TB) without downloading the 15 TB native 4 m fields. Coarser levels use fluid-weighted averaging so solid buildings never contaminate air velocities.</p>
+ </div>
+ <div class="presets" id="presets" role="group" aria-label="Common subsets">
+  <span class="presets-lbl">Presets:</span>
+  <button class="preset" data-preset="bench" type="button" aria-pressed="true">Standard benchmark (8 m)</button>
+  <button class="preset" data-preset="test" type="button" aria-pressed="false">Test cities</button>
+  <button class="preset" data-preset="stats" type="button" aria-pressed="false">Summary statistics</button>
+  <button class="preset" data-preset="munich" type="button" aria-pressed="false">Munich sample</button>
+  <button class="preset" data-preset="full" type="button" aria-pressed="false">Full archive (17 TB)</button>
+ </div>
+ <div class="picker">
+  <div class="box picker-pane">
+   <div class="pane-head">
+    <h3>Filter simulations</h3>
+    <button type="button" class="quiet-link" id="resetFilters">Reset</button>
+   </div>
+   <div class="fg">
+    <div class="fg-head"><h4>Split &amp; test regime</h4><button type="button" class="quiet-link" data-toggle="fSplit">Clear</button></div>
+    <div class="chips split-grid" id="fSplit"></div>
+   </div>
+   <div class="fg">
+    <div class="fg-head"><h4>Region</h4><button type="button" class="quiet-link" data-toggle="fRegion">Clear</button></div>
+    <div class="chips region-grid" id="fRegion"></div>
+   </div>
+   <div class="fg">
+    <div class="fg-head"><h4>Wind direction</h4><button type="button" class="quiet-link" data-toggle="fAngle">Clear</button></div>
+    <div class="chips angle-grid" id="fAngle"></div>
+   </div>
+   <div class="fg-row">
+    <div class="fg" style="margin-bottom:0">
+     <div class="fg-head"><h4>Inflow</h4></div>
+     <div class="chips" id="fInflow"></div>
+    </div>
+    <div class="fg" style="margin-bottom:0">
+     <div class="fg-head"><h4>City</h4></div>
+     <div class="sel-wrap" style="width:100%"><select id="fCity" aria-label="Filter by city"></select></div>
+    </div>
+   </div>
+  </div>
+  <div class="box picker-pane">
+   <div class="pane-head">
+    <h3>Resolution levels</h3>
+    <span class="note" style="font-size:12.5px">Select one or more</span>
+   </div>
+   <div id="tiers" class="tiers-list"></div>
+  </div>
+ </div>
+ <div class="box picker-summary">
+  <div class="sum-top">
+   <div class="total"><b id="tSize">0 MB</b><span id="tCount"></span></div>
+   <div class="code-acts">
+    <a class="btn" href="https://www.modelscope.cn/datasets/ZXX0926/Windscapes" target="_blank" rel="noopener noreferrer">ModelScope ↗</a>
+    <button class="btn" id="dlFiles" type="button">Save list (.txt)</button>
+    <button class="btn primary" id="copyFiles" type="button">Copy paths</button>
+   </div>
+  </div>
+  <div class="code-card">
+   <div class="code-head">
+    <span id="fileListMeta">Selected files</span>
+    <span style="font-weight:400;color:var(--muted)">Hosted on <a href="https://www.modelscope.cn/datasets/ZXX0926/Windscapes" target="_blank" rel="noopener noreferrer">ModelScope</a> · Loaders on <a href="https://github.com/ATMSaxon/Windscapes" target="_blank" rel="noopener noreferrer">GitHub</a> · CC BY-NC 4.0</span>
+   </div>
+   <div class="files"><pre id="fileList"></pre></div>
+  </div>
+ </div>
+</div></section>
+
+<section class="band zone" id="tasks"><div class="in">
+ <div class="sec-head">
+  <h2>Three benchmark tasks</h2>
+  <p class="lead">At typical urban wind speeds, upstream air crosses a 1 km neighborhood in roughly 110 s. Pointwise predictability therefore fades on a two-minute timescale, and longer rollouts must be judged by their turbulence statistics. All tasks share the 8 m velocity fields and start from four 1-second frames together with building geometry and inflow conditions.</p>
+ </div>
+ <div class="tl-key" aria-label="Timeline legend">
+  <span><i class="tl-sw inp"></i>Initial state (4 s)</span>
+  <span><i class="tl-sw roll"></i>Predicted rollout</span>
+  <span><i class="tl-sw strip"></i>Observed upwind boundary</span>
+ </div>
+ <div class="tasks">
+  <article>
+   <div class="task-tag">Task 1</div>
+   <h3>Open-domain forecasting</h3>
+   <div class="tl"><i class="inp"></i><i class="roll" style="width:20%"></i><span class="on-track">120 s</span></div>
+   <div class="tlx"><span>0 s</span><span>120 s</span><span>600 s</span></div>
+   <p class="task-desc">Predict 2 minutes of free-running 3D flow from 10 starting moments per test simulation.</p>
+   <dl><dt>Scientific question</dt><dd>How long—and where inside the urban canopy—is turbulent flow predictable?</dd><dt>Evaluation</dt><dd>VRMSE, CRPS, horizontal energy spectra, divergence rate</dd></dl>
+  </article>
+  <article>
+   <div class="task-tag">Task 2</div>
+   <h3>Boundary-driven emulation</h3>
+   <div class="tl"><i class="inp"></i><i class="roll" style="width:98.8%"></i><i class="strip"></i><span class="on-bar">597 s</span></div>
+   <div class="tlx"><span>0 s</span><span>300 s</span><span>600 s</span></div>
+   <p class="task-desc">Predict nearly 10 minutes of airflow while supplying true wind observations along the 16 m upwind edge every second.</p>
+   <dl><dt>Scientific question</dt><dd>How much predictive skill and stability return when incoming wind is known?</dd><dt>Evaluation</dt><dd>VRMSE over 1–597 s, long-horizon turbulence statistics, stability</dd></dl>
+  </article>
+  <article>
+   <div class="task-tag">Task 3</div>
+   <h3>Turbulence generation</h3>
+   <div class="tl"><i class="inp"></i><i class="roll" style="width:98.8%"></i><span class="on-bar">597 s</span></div>
+   <div class="tlx"><span>0 s</span><span>300 s</span><span>600 s</span></div>
+   <p class="task-desc">Generate nearly 10 minutes of free-running turbulence and compare its spatiotemporal statistics against simulation.</p>
+   <dl><dt>Scientific question</dt><dd>Do learned surrogates preserve physically coherent turbulence over long horizons?</dd><dt>Evaluation</dt><dd>Directional increments D±, Wasserstein distance W1, asymmetry, mean/TKE, spectra, correlations</dd></dl>
+  </article>
+ </div>
+ <p class="note" style="margin-top:16px">The 12 held-out test cities are evaluated across three matched 192-simulation regimes (576 total): <strong>Unseen cities (Test A)</strong> keeps orthogonal urban inflow, <strong>Oblique winds (Test B)</strong> rotates winds by 45°, and <strong>Suburban shear (Test C)</strong> shifts to an unseen smoother inflow profile.</p>
+</div></section>
+
+<section class="band" id="results"><div class="in">
+ <div class="sec-head">
+  <h2>Neural surrogates excel at short forecasts—and fail over longer horizons</h2>
+  <p class="lead">Eight neural surrogate architectures were trained under a single protocol and evaluated alongside persistence and damped advection across all 576 held-out simulations.</p>
+ </div>
+ <div class="find">
+  <article><b>128 m</b><h3>Upwind predictability wall</h3><p>Within 128 m of the open inflow face, FM U-Net's 10 s error jumps to 0.785—near persistence at 0.822—while the interior stays flat at 0.232–0.236.</p></article>
+  <article><b>~44%</b><h3>Boundary gains vs. stability</h3><p>Observing upwind wind cuts FM U-Net's 10–60 s error nearly in half, yet Transolver is the only forced neural model that remains stable over all 597 s.</p></article>
+  <article><b>9–290×</b><h3>Blind spots in standard metrics</h3><p>Mean wind, TKE, and spectra score 0.000 on time-reversed and shuffled flows; directional velocity increments detect them at 9–290× sampling noise.</p></article>
+  <article><b>ρ = −0.12</b><h3>Short–long rank inversion</h3><p>Short-horizon accuracy correlates negatively with long-term turbulence fidelity, picking the wrong model in all 12 test cities (mean regret 43.21).</p></article>
+ </div>
+
+ <div class="box chart">
+  <div class="bar">
+   <div class="tabs" id="task" role="group" aria-label="Benchmark task">
+    <button id="k-t1" type="button" aria-pressed="true">Task 1: Forecasting</button>
+    <button id="k-t2" type="button" aria-pressed="false">Task 2: Boundary-driven</button>
+   </div>
+   <div class="regime-wrap">
+    <span class="regime-hint" id="regimeHint" hidden>Aggregated across all 576 test runs</span>
+    <div class="seg" id="regime" role="group" aria-label="Test regime">
+     <button id="g-all" type="button" aria-pressed="true">All regimes</button>
+     <button id="g-A" type="button" aria-pressed="false">Cities (A)</button>
+     <button id="g-B" type="button" aria-pressed="false">45° wind (B)</button>
+     <button id="g-C" type="button" aria-pressed="false">Suburban (C)</button>
+    </div>
+   </div>
+  </div>
+  <div class="models-bar">
+   <div class="models" id="mchips"></div>
+   <div class="model-acts">
+    <button type="button" class="link-btn" id="mAll">Show all</button>
+    <button type="button" class="link-btn" id="mTop">Top models</button>
+   </div>
+  </div>
+  <div class="viz-wrap curve-wrap">
+   <svg id="curve" role="img" aria-label="Interactive VRMSE error curves against lead time"></svg>
+   <div class="tip curve-tip" id="curveTip" hidden></div>
+  </div>
+  <p class="note" id="curveNote" style="margin:6px 0 0"></p>
+ </div>
+
+ <div class="lb-head">
+  <div>
+   <h3>Benchmark results across 576 held-out simulations</h3>
+   <p class="note" id="lbDesc" style="margin:4px 0 0"></p>
+  </div>
+  <div class="tabs" id="lbTab" role="group" aria-label="Result table view">
+   <button id="tab-t12" type="button" aria-pressed="true">Forecasting &amp; Emulation</button>
+   <button id="tab-t3" type="button" aria-pressed="false">Long-Term Turbulence</button>
+   <button id="tab-regret" type="button" aria-pressed="false">Model Selection</button>
+  </div>
+ </div>
+ <div class="lb-legend" id="lbLegend" hidden>
+  <span><i class="sw-blind"></i>0.000 blind spot (conventional metric misses broken time order)</span>
+  <span><i class="sw-detect"></i>Directional increment detection (9–290× above sampling floor)</span>
+ </div>
+ <div class="scroll box table-card"><table class="lb" id="lb"></table></div>
+
+ <div class="subhead-row" style="margin-top:42px">
+  <div>
+   <h3>Free-running turbulence in a Munich neighborhood at 120 s</h3>
+   <p class="note" style="margin:4px 0 0">Horizontal wind speed 12 m above ground. Select any panel to compare directly against the reference simulation.</p>
+  </div>
+  <div class="legend inline-legend"><span>0</span><img src="data/cbar.png" alt="Wind speed scale from 0 to 10 m/s"><span>10 m/s</span></div>
+ </div>
+ <div class="strip" id="strip"></div>
+</div></section>
+
+<section class="band zone" id="cite"><div class="in two">
+ <div>
+  <h2>Access and licensing</h2>
+  <p>Windscapes is released under <strong>CC BY-NC 4.0</strong>. Building polygons originating from OpenStreetMap within GlobalBuildingAtlas carry ODbL attribution, and every building preserves its original source label.</p>
+  <p>The full archive is hosted on <a href="https://www.modelscope.cn/datasets/ZXX0926/Windscapes" target="_blank" rel="noopener noreferrer">ModelScope</a>. Data loaders for all resolution levels, the evaluation suite (including temporal controls and selection-regret rules), and training code for all eight baselines are available on <a href="https://github.com/ATMSaxon/Windscapes" target="_blank" rel="noopener noreferrer">GitHub</a>.</p>
+  <div class="access-links">
+   <a class="btn primary" href="https://www.modelscope.cn/datasets/ZXX0926/Windscapes" target="_blank" rel="noopener noreferrer">Dataset on ModelScope ↗</a>
+   <a class="btn" href="https://github.com/ATMSaxon/Windscapes" target="_blank" rel="noopener noreferrer">Code on GitHub ↗</a>
+  </div>
+ </div>
+ <div>
+  <h2>Citation</h2>
+  <div class="code-card cite-card">
+   <div class="code-head">
+    <span>BibTeX</span>
+    <button class="mini-btn primary" id="copyBib" type="button">Copy</button>
+   </div>
+   <div class="cite-body"><pre id="bib">@misc{zhou2026windscapes,
+  title  = {Windscapes: A Global Dataset and Benchmark for
+            Time-Resolved 3D Urban Airflow},
+  author = {Zhou, Shixiong and Yang, Yuxuan and Wei, Huanxia and
+            Cao, Yue and Wen, Haomin and Liang, Yuxuan},
+  year   = {2026}
+}</pre></div>
+  </div>
+ </div>
+</div></section>
+
+<footer class="band" id="team"><div class="in">
+ <div>
+  <h3>Authors</h3>
+  <p>Shixiong Zhou, Yuxuan Yang, Huanxia Wei, Yue Cao, Haomin Wen*, Yuxuan Liang*</p>
+ </div>
+ <div>
+  <h3>Affiliations</h3>
+  <p>The Hong Kong University of Science and Technology (Guangzhou) · Southeast University · The University of Manchester · University of California, Berkeley · Shanghai Innovation Institute</p>
+ </div>
+ <div>
+  <h3>Correspondence</h3>
+  <p>Haomin Wen (<a href="mailto:wenhaomin.whm@gmail.com">wenhaomin.whm@gmail.com</a>)<br>Yuxuan Liang (<a href="mailto:yuxuanliang@hkust-gz.edu.cn">yuxuanliang@hkust-gz.edu.cn</a>)</p>
+ </div>
+</div></footer>
+
+<dialog class="modal" id="tileModal" aria-labelledby="tmTitle"></dialog>
+<dialog class="modal" id="rolloutModal" aria-labelledby="rmTitle"></dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="site.js"></script>
+</body>
+</html>
